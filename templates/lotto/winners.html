@@ -1,0 +1,105 @@
+{% extends 'lotto/base.html' %}
+{% load lotto_filters %}
+{% block title %}당첨자 조회 | 6/45 로또{% endblock %}
+{% block content %}
+<div id="content-wrapper">
+  <h1 class="page-title">🏆 회차별 당첨자 조회</h1>
+
+  <!-- 회차 선택 폼 -->
+  <div class="card" style="padding:20px 28px;">
+    <form method="get" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <label style="font-weight:600;color:#444;font-size:13px;">회차 선택</label>
+      <select name="draw_number" class="form-control" style="max-width:260px;">
+        <option value="">-- 회차를 선택하세요 --</option>
+        {% for draw in draws %}
+          <option value="{{ draw.draw_number }}"
+            {% if selected_draw and selected_draw.draw_number == draw.draw_number %}selected{% endif %}>
+            {{ draw.draw_number }}회차 ({{ draw.drawn_at|date:"Y-m-d" }})
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-primary">조회</button>
+    </form>
+  </div>
+
+  {% if selected_draw %}
+    <!-- 당첨 번호 표시 -->
+    <div class="card" style="text-align:center;padding:28px;">
+      <div style="font-size:13px;color:#888;margin-bottom:8px">
+        {{ selected_draw.draw_number }}회차 당첨 결과
+        &nbsp;·&nbsp; {{ selected_draw.drawn_at|date:"Y년 m월 d일" }}
+      </div>
+      <div style="margin:14px 0;">
+        {{ selected_draw.numbers|format_numbers }}
+        <span style="margin:0 8px;color:#aaa;font-size:18px;vertical-align:middle">+</span>
+        {{ selected_draw.bonus_number|format_bonus }}
+      </div>
+      <div style="font-size:12px;color:#aaa;margin-top:4px">
+        당첨번호 6개 &nbsp;+&nbsp; 보너스 번호 <span style="color:#e03030">●</span>
+      </div>
+    </div>
+
+    <!-- 통계 카드 -->
+    {% if winner_data %}
+      <div class="stat-row">
+        {% for rank in "12345" %}
+          <div class="stat-card">
+            <div class="stat-label">{{ rank }}등</div>
+            <div class="stat-value">
+              {% with cnt=0 %}
+                {% for item in winner_data %}{% if item.rank|rank_label == rank|add:"등" %}{% endif %}{% endfor %}
+              {% endwith %}
+              {{ winner_data|length }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- 당첨자 테이블 -->
+    <div class="card">
+      {% if winner_data %}
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>등수</th>
+                <th>구매자</th>
+                <th>선택 번호</th>
+                <th>방식</th>
+                <th>구매 일시</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in winner_data %}
+              <tr>
+                <td>
+                  <span class="rank-badge {{ item.rank|rank_class }}">
+                    {{ item.rank|rank_label }}
+                  </span>
+                </td>
+                <td><strong>{{ item.ticket.user.username }}</strong></td>
+                <td>{{ item.ticket.numbers|format_numbers }}</td>
+                <td>
+                  {% if item.ticket.is_auto %}
+                    <span class="badge badge-auto">자동</span>
+                  {% else %}
+                    <span class="badge badge-manual">수동</span>
+                  {% endif %}
+                </td>
+                <td>{{ item.ticket.purchased_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">😢</div>
+          <p>이번 회차 당첨자가 없습니다.</p>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

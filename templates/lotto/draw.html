@@ -1,0 +1,31 @@
+{% extends 'lotto/base.html' %}
+{% block title %}추첨 | 6/45 로또{% endblock %}
+{% block content %}
+<div id="content-wrapper">
+  <h1 class="page-title">🎲 추첨 실행</h1>
+
+  <div class="card" style="text-align:center; padding: 48px 30px;">
+    {% if current_draw %}
+      <div style="color:#888;font-size:14px;margin-bottom:8px">추첨 대기 중</div>
+      <div class="draw-round">{{ current_draw.draw_number }}회차</div>
+      <div class="draw-sub">추첨 버튼을 누르면 당첨번호 6개와 보너스 번호가 자동 생성됩니다.</div>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger"
+                style="font-size:16px;padding:14px 40px;"
+                onclick="return confirm('{{ current_draw.draw_number }}회차 추첨을 진행합니다.\n계속하시겠습니까?')">
+          🎰 추첨 실행
+        </button>
+      </form>
+      <p style="color:#aaa;font-size:12px;margin-top:16px">
+        추첨 후 {{ current_draw.draw_number|add:1 }}회차가 자동으로 생성됩니다.
+      </p>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">✅</div>
+        <p>추첨 대기 중인 회차가 없습니다.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

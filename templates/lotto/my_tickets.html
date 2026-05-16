@@ -1,0 +1,87 @@
+{% extends 'lotto/base.html' %}
+{% load lotto_filters %}
+{% block title %}내 구매내역 | 6/45 로또{% endblock %}
+{% block content %}
+<div id="content-wrapper">
+  <h1 class="page-title">🎫 내 구매내역</h1>
+
+  {% if current_draw %}
+    <div class="info-box">
+      현재 진행 회차: <strong>{{ current_draw.draw_number }}회차</strong> (추첨 전)
+      &nbsp;|&nbsp;
+      <a href="{% url 'buy_manual' %}">수동구매</a> &nbsp;
+      <form method="post" action="{% url 'buy_auto' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary"
+                style="padding:4px 12px;font-size:13px;"
+                onclick="return confirm('자동으로 번호를 생성합니다.')">자동구매</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    {% if ticket_data %}
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>회차</th>
+              <th>선택 번호</th>
+              <th>방식</th>
+              <th>구매 일시</th>
+              <th>당첨 번호</th>
+              <th>보너스</th>
+              <th>등수</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in ticket_data %}
+            <tr>
+              <td><strong>{{ item.ticket.draw.draw_number }}회차</strong></td>
+              <td>{{ item.ticket.numbers|format_numbers }}</td>
+              <td>
+                {% if item.ticket.is_auto %}
+                  <span class="badge badge-auto">자동</span>
+                {% else %}
+                  <span class="badge badge-manual">수동</span>
+                {% endif %}
+              </td>
+              <td>{{ item.ticket.purchased_at|date:"Y-m-d H:i" }}</td>
+              <td>
+                {% if item.ticket.draw.is_drawn %}
+                  {{ item.ticket.draw.numbers|format_numbers }}
+                {% else %}
+                  <span style="color:#bbb">추첨 전</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.ticket.draw.is_drawn %}
+                  {{ item.ticket.draw.bonus_number|format_bonus }}
+                {% else %}
+                  <span style="color:#bbb">-</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.ticket.draw.is_drawn %}
+                  <span class="rank-badge {{ item.rank|rank_class }}">
+                    {{ item.rank|rank_label }}
+                  </span>
+                {% else %}
+                  <span style="color:#bbb">-</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">🎟️</div>
+        <p>아직 구매한 티켓이 없습니다.</p>
+        <a href="{% url 'buy_manual' %}" class="btn btn-primary">첫 티켓 구매하기</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
